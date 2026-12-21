@@ -1,0 +1,1177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#1B4D2E">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="South Indian Rasoi">
+    <link id="pwa-manifest-link" rel="manifest">
+    <title>South Indian Rasoi | Traditional Tiffin, Dosas & Biryani</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['Cormorant Garamond', 'Georgia', 'serif'],
+                        sans: ['Plus Jakarta Sans', 'system-ui', 'sans-serif'],
+                    },
+                    colors: {
+                        leaf: {
+                            50: '#eef7f1',
+                            100: '#d5ecde',
+                            600: '#256b40',
+                            700: '#1B4D2E',
+                            800: '#143b23',
+                            900: '#0d2817',
+                        },
+                        gold: {
+                            300: '#F3D27A',
+                            400: '#e5bc53',
+                            500: '#c99b2e',
+                            600: '#a87d1c',
+                            700: '#856012',
+                        },
+                        kumkum: {
+                            50: '#fdf2f2',
+                            100: '#fbe2e2',
+                            600: '#7A1D1E',
+                            700: '#5d1415',
+                        },
+                        ivory: '#FFFDF5',
+                        cream: '#FBF6E8',
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        body {
+            background-color: #FFFDF5;
+            color: #1c1917;
+        }
+        .banana-pattern {
+            background-image: radial-gradient(rgba(243, 210, 122, 0.14) 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+        @media print {
+            header, nav, footer, #toast-container, #cart-drawer, #edit-modal {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans bg-ivory text-stone-900">
+    <!-- Top Navigation -->
+    <header class="sticky top-0 z-30 bg-leaf-800 text-ivory border-b-2 border-gold-500/50 shadow-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between gap-3">
+            <button type="button" onclick="switchTab('menu')" class="flex items-center gap-3 text-left min-w-0">
+                <div id="brand-logo-wrap" class="w-11 h-11 rounded-full bg-cream border-2 border-gold-400 flex items-center justify-center overflow-hidden shrink-0"></div>
+                <div class="min-w-0">
+                    <div id="header-shop-name" class="font-serif text-xl sm:text-2xl font-bold text-gold-300 leading-tight truncate">South Indian Rasoi</div>
+                    <div id="header-shop-tagline" class="text-[11px] text-leaf-100 truncate">Traditional Tiffin, Dosas & Specials</div>
+                </div>
+            </button>
+
+            <nav class="hidden md:flex items-center gap-2">
+                <button type="button" id="nav-menu" onclick="switchTab('menu')" class="px-4 py-2 rounded-xl text-sm font-bold bg-leaf-700 text-gold-300 border border-gold-400/40">Menu</button>
+                <button type="button" id="nav-tracker" onclick="switchTab('tracker')" class="px-4 py-2 rounded-xl text-sm font-bold text-ivory hover:bg-leaf-700/70">Order in Progress <span id="badge-active-desktop" class="ml-1 px-2 py-0.5 text-xs rounded-full bg-gold-400 text-leaf-900">0</span></button>
+                <button type="button" id="nav-manage" onclick="switchTab('manage')" class="px-4 py-2 rounded-xl text-sm font-bold text-ivory hover:bg-leaf-700/70">Manage Menu</button>
+                <button type="button" id="nav-kitchen" onclick="switchTab('kitchen')" class="px-4 py-2 rounded-xl text-sm font-bold text-ivory hover:bg-leaf-700/70">Kitchen & Records</button>
+            </nav>
+
+            <div class="flex items-center gap-2 shrink-0">
+                <button type="button" onclick="toggleCart(true)" class="relative flex items-center gap-2 bg-gradient-to-b from-gold-400 to-gold-500 hover:from-gold-300 hover:to-gold-400 active:scale-95 text-leaf-900 px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl font-extrabold text-xs sm:text-sm transition-all shadow-md border border-gold-300 shrink-0">
+                    <i data-lucide="shopping-bag" class="w-4 h-4"></i>
+                    <span id="header-cart-total" class="hidden sm:inline">₹0</span>
+                    <span id="header-cart-count" class="w-5 h-5 rounded-full bg-leaf-900 text-gold-300 text-xs font-extrabold flex items-center justify-center">0</span>
+                </button>
+                <button type="button" id="install-app-btn" onclick="triggerAppInstall()" class="hidden sm:inline-flex items-center gap-1.5 bg-leaf-900 hover:bg-leaf-700 text-gold-300 border border-gold-400/60 px-3 py-2 rounded-xl text-xs font-bold transition-all shrink-0">
+                    <i data-lucide="download-cloud" class="w-4 h-4"></i> Install App
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Sub-Nav -->
+        <div class="flex md:hidden border-t border-gold-500/25 bg-leaf-900/90 px-2 py-1.5 justify-around text-xs font-bold">
+            <button type="button" id="mnav-menu" onclick="switchTab('menu')" class="px-2.5 py-1.5 rounded-lg text-gold-300 bg-leaf-700/80">Menu</button>
+            <button type="button" id="mnav-tracker" onclick="switchTab('tracker')" class="px-2.5 py-1.5 rounded-lg text-ivory">Progress (<span id="badge-active-mobile">0</span>)</button>
+            <button type="button" id="mnav-manage" onclick="switchTab('manage')" class="px-2.5 py-1.5 rounded-lg text-ivory">Manage</button>
+            <button type="button" id="mnav-kitchen" onclick="switchTab('kitchen')" class="px-2.5 py-1.5 rounded-lg text-ivory">Records</button>
+        </div>
+    </header>
+
+    <!-- Toast Container -->
+    <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm"></div>
+
+    <!-- ==================== VIEW 1: CUSTOMER MENU ==================== -->
+    <main id="view-menu" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+        <section class="rounded-3xl bg-gradient-to-br from-leaf-800 via-leaf-700 to-leaf-900 text-ivory p-6 sm:p-8 border-2 border-gold-400/40 shadow-lg banana-pattern">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+                <div class="space-y-2 max-w-2xl">
+                    <span id="hero-discount-badge" class="inline-block px-3 py-1 rounded-full bg-gold-400/20 border border-gold-300/50 text-gold-300 text-xs font-bold">10% Discount on 5 Plates and Above</span>
+                    <h1 id="hero-title" class="font-serif text-3xl sm:text-5xl font-bold text-gold-300 leading-tight">Authentic South Indian Tiffin & Specials</h1>
+                    <p id="hero-subtitle" class="text-sm sm:text-base text-leaf-100">Freshly prepared idlis, crisp dosas, medu vadas, bagara rice with chicken curry, biryani with chicken gravy, and non-veg dosas.</p>
+                </div>
+                <div class="bg-leaf-900/75 border border-gold-400/35 rounded-2xl p-4 text-sm space-y-1.5 shrink-0">
+                    <div class="font-serif text-lg font-bold text-gold-300">Orders & Contact</div>
+                    <div id="hero-contact" class="text-ivory font-semibold">WhatsApp / Call: 8957896653</div>
+                    <div id="hero-hours" class="text-leaf-100 text-xs">Freshly served daily • Instant order tracking</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Search & Filters -->
+        <div class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
+            <div id="category-tabs" class="flex flex-wrap gap-2"></div>
+            <div class="flex items-center gap-3">
+                <label class="inline-flex items-center gap-2 bg-cream border border-gold-500/40 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-leaf-900 cursor-pointer">
+                    <input type="checkbox" id="veg-only-toggle" onchange="renderMenu()" class="rounded text-leaf-700 focus:ring-leaf-600">
+                    <span>Veg Only</span>
+                </label>
+                <div class="relative flex-1 sm:w-64">
+                    <input id="menu-search" type="text" oninput="renderMenu()" placeholder="Search dosa, idly, biryani..." class="w-full pl-9 pr-3 py-2 rounded-xl bg-cream border border-gold-500/40 text-sm focus:outline-none focus:border-leaf-700">
+                    <i data-lucide="search" class="w-4 h-4 text-stone-500 absolute left-3 top-2.5"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Menu Grid -->
+        <div id="menu-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+    </main>
+
+    <!-- ==================== VIEW 2: ORDER IN PROGRESS TRACKER ==================== -->
+    <main id="view-tracker" class="hidden flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+                <h2 class="font-serif text-2xl sm:text-3xl font-bold text-leaf-900">Order in Progress</h2>
+                <p class="text-sm text-stone-600">Track live preparation status for active and recent orders.</p>
+            </div>
+            <input id="tracker-search" type="text" oninput="renderTracker()" placeholder="Search by Order ID or phone..." class="px-4 py-2 rounded-xl bg-cream border border-gold-500/40 text-sm w-full sm:w-64">
+        </div>
+        <div id="tracker-list" class="space-y-4"></div>
+    </main>
+
+    <!-- ==================== VIEW 3: MANAGE MENU & INSIDE DETAILS ==================== -->
+    <main id="view-manage" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+                <h2 class="font-serif text-2xl sm:text-3xl font-extrabold text-leaf-900 flex items-center gap-2.5">
+                    <i data-lucide="image-plus" class="w-7 h-7 text-gold-600"></i>
+                    Manage Menu & Inside Details
+                </h2>
+                <p class="text-sm text-stone-600 mt-0.5">Update restaurant info, discount rules, categories, and dish details in one place.</p>
+            </div>
+            <div class="flex flex-wrap gap-2.5">
+                <button type="button" onclick="openEditModal(null)" class="px-4 py-2.5 bg-leaf-700 hover:bg-leaf-600 text-gold-300 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 shadow-md">
+                    <i data-lucide="plus-circle" class="w-4 h-4"></i> Add New Item
+                </button>
+                <label class="cursor-pointer px-4 py-2.5 bg-cream hover:bg-gold-300/30 border border-gold-500/50 text-leaf-900 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2">
+                    <i data-lucide="upload" class="w-4 h-4 text-gold-700"></i> Upload Custom Logo
+                    <input type="file" accept="image/*" class="hidden" onchange="handleLogoUpload(event)">
+                </label>
+                <button type="button" onclick="resetLogoToDefault()" id="btn-reset-logo" class="hidden px-3 py-2.5 bg-stone-200 hover:bg-stone-300 text-stone-700 rounded-xl text-xs font-bold">Reset Logo</button>
+            </div>
+        </div>
+
+        <!-- Restaurant & Discount Settings Card -->
+        <div class="bg-ivory rounded-3xl border-2 border-gold-500/30 shadow-sm p-4 sm:p-6 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-gold-500/25">
+                <h3 class="font-serif font-bold text-xl text-leaf-900">Restaurant & Offer Details</h3>
+                <button type="button" onclick="resetSettingsToDefault()" class="text-xs font-bold text-kumkum-600 hover:underline self-start sm:self-auto">Reset Details</button>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-sm">
+                <div>
+                    <label class="block font-bold text-leaf-900 mb-1">Restaurant Name</label>
+                    <input id="cfg-shop-name" type="text" class="w-full px-3.5 py-2 rounded-xl bg-cream border border-gold-500/40">
+                </div>
+                <div>
+                    <label class="block font-bold text-leaf-900 mb-1">WhatsApp / Phone Number</label>
+                    <input id="cfg-phone" type="text" class="w-full px-3.5 py-2 rounded-xl bg-cream border border-gold-500/40">
+                </div>
+                <div>
+                    <label class="block font-bold text-leaf-900 mb-1">Timings / Kitchen Note</label>
+                    <input id="cfg-hours" type="text" class="w-full px-3.5 py-2 rounded-xl bg-cream border border-gold-500/40">
+                </div>
+                <div>
+                    <label class="block font-bold text-leaf-900 mb-1">Min Plates for Discount</label>
+                    <input id="cfg-min-plates" type="number" min="1" step="1" class="w-full px-3.5 py-2 rounded-xl bg-cream border border-gold-500/40">
+                </div>
+                <div>
+                    <label class="block font-bold text-leaf-900 mb-1">Discount Percentage (%)</label>
+                    <input id="cfg-discount-pct" type="number" min="0" max="90" step="1" class="w-full px-3.5 py-2 rounded-xl bg-cream border border-gold-500/40">
+                </div>
+                <div>
+                    <label class="block font-bold text-leaf-900 mb-1">Hero Banner Title</label>
+                    <input id="cfg-hero-title" type="text" class="w-full px-3.5 py-2 rounded-xl bg-cream border border-gold-500/40">
+                </div>
+            </div>
+            <div class="flex justify-end">
+                <button type="button" onclick="saveSettingsFromForm()" class="px-5 py-2.5 bg-leaf-700 hover:bg-leaf-600 text-gold-300 rounded-xl text-xs sm:text-sm font-bold">Save Inside Details</button>
+            </div>
+        </div>
+
+        <!-- Category Manager Card -->
+        <div class="bg-ivory rounded-3xl border-2 border-gold-500/30 shadow-sm p-4 sm:p-6 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-gold-500/25">
+                <h3 class="font-serif font-bold text-xl text-leaf-900">Menu Categories</h3>
+                <div class="flex gap-2">
+                    <input id="new-category-input" type="text" placeholder="Add category (e.g., Beverages)" class="px-3 py-1.5 rounded-xl bg-cream border border-gold-500/40 text-xs sm:text-sm">
+                    <button type="button" onclick="addCategory()" class="px-3.5 py-1.5 rounded-xl bg-leaf-700 text-gold-300 text-xs sm:text-sm font-bold">Add</button>
+                </div>
+            </div>
+            <div id="manage-categories-list" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <!-- Spacious Menu Cards Grid -->
+        <div class="bg-ivory rounded-3xl border-2 border-gold-500/30 shadow-sm p-4 sm:p-6 space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-gold-500/25">
+                <h3 class="font-serif font-bold text-xl text-leaf-900">All Dishes (<span id="manage-count">0</span>)</h3>
+                <button type="button" onclick="resetMenuToDefaults()" class="text-xs font-bold text-kumkum-600 hover:underline self-start sm:self-auto">Restore Default Menu</button>
+            </div>
+            <div id="manage-menu-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </div>
+    </main>
+
+    <!-- ==================== VIEW 4: KITCHEN & RECORDS ==================== -->
+    <main id="view-kitchen" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+                <h2 class="font-serif text-2xl sm:text-3xl font-bold text-leaf-900">Kitchen Display & Order Records</h2>
+                <p class="text-sm text-stone-600">Update order status, print receipts, and export saved records as CSV.</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+                <button type="button" onclick="window.print()" class="px-4 py-2.5 bg-cream hover:bg-gold-300/30 border border-gold-500/50 text-leaf-900 rounded-xl text-xs sm:text-sm font-bold inline-flex items-center gap-2">
+                    <i data-lucide="printer" class="w-4 h-4"></i> Print Summary
+                </button>
+                <button type="button" onclick="exportOrdersCSV()" class="px-4 py-2.5 bg-leaf-700 hover:bg-leaf-600 text-gold-300 rounded-xl text-xs sm:text-sm font-bold inline-flex items-center gap-2">
+                    <i data-lucide="download" class="w-4 h-4"></i> Export Records (CSV)
+                </button>
+            </div>
+        </div>
+
+        <div id="kitchen-kpis" class="grid grid-cols-2 lg:grid-cols-4 gap-4"></div>
+        <div id="kitchen-orders" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </main>
+
+    <!-- ==================== SLIDE-OVER CART DRAWER ==================== -->
+    <div id="cart-drawer" class="fixed inset-0 z-40 hidden">
+        <div onclick="toggleCart(false)" class="fixed inset-0 bg-black/50"></div>
+        <aside class="fixed right-0 top-0 h-full w-full max-w-md bg-ivory border-l-2 border-gold-500/50 shadow-2xl flex flex-col z-50">
+            <div class="p-4 bg-leaf-800 text-ivory flex items-center justify-between border-b border-gold-500/40">
+                <h3 class="font-serif text-xl font-bold text-gold-300">Your Order Basket</h3>
+                <button type="button" onclick="toggleCart(false)" class="p-1.5 rounded-lg hover:bg-leaf-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+
+            <div id="cart-items" class="flex-1 overflow-y-auto p-4 space-y-3"></div>
+
+            <div class="p-4 bg-cream border-t border-gold-500/30 space-y-3">
+                <div class="grid grid-cols-2 gap-2">
+                    <input id="cust-name" type="text" placeholder="Customer Name" class="px-3 py-2 rounded-xl bg-ivory border border-gold-500/40 text-xs sm:text-sm">
+                    <input id="cust-phone" type="tel" placeholder="Phone (optional)" class="px-3 py-2 rounded-xl bg-ivory border border-gold-500/40 text-xs sm:text-sm">
+                </div>
+                <select id="order-type" onchange="toggleTableField()" class="w-full px-3 py-2 rounded-xl bg-ivory border border-gold-500/40 text-xs sm:text-sm font-semibold">
+                    <option value="Takeaway">Takeaway</option>
+                    <option value="Dine-In">Dine-In</option>
+                    <option value="Delivery">Delivery</option>
+                </select>
+                <input id="table-or-addr" type="text" placeholder="Table no. or delivery address" class="w-full px-3 py-2 rounded-xl bg-ivory border border-gold-500/40 text-xs sm:text-sm">
+                <input id="order-notes" type="text" placeholder="Cooking instructions (less spicy, extra sambar...)" class="w-full px-3 py-2 rounded-xl bg-ivory border border-gold-500/40 text-xs sm:text-sm">
+
+                <div id="cart-summary" class="space-y-1 text-sm pt-2 border-t border-gold-500/25"></div>
+
+                <div class="grid grid-cols-2 gap-2 pt-1">
+                    <button type="button" onclick="placeOrder(false)" class="py-2.5 px-3 rounded-xl bg-leaf-700 hover:bg-leaf-600 text-gold-300 font-bold text-xs sm:text-sm">Place Order</button>
+                    <button type="button" onclick="placeOrder(true)" class="py-2.5 px-3 rounded-xl bg-gold-400 hover:bg-gold-300 text-leaf-900 font-extrabold text-xs sm:text-sm">Order & WhatsApp</button>
+                </div>
+            </div>
+        </aside>
+    </div>
+
+    <!-- ==================== EDIT / ADD ITEM MODAL ==================== -->
+    <div id="edit-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+        <div onclick="closeEditModal()" class="fixed inset-0 bg-black/55"></div>
+        <div class="relative bg-ivory border-2 border-gold-500/50 rounded-3xl max-w-lg w-full p-6 space-y-4 shadow-2xl z-10 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between">
+                <h3 id="edit-modal-title" class="font-serif text-2xl font-bold text-leaf-900">Edit Dish</h3>
+                <button type="button" onclick="closeEditModal()" class="p-1.5 rounded-lg hover:bg-cream"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+
+            <input type="hidden" id="edit-item-id">
+            <div class="space-y-3 text-sm">
+                <div>
+                    <label class="block font-bold text-leaf-900 mb-1">Dish Name</label>
+                    <input id="edit-name" type="text" class="w-full px-3.5 py-2 rounded-xl bg-cream border border-gold-500/40">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-bold text-leaf-900 mb-1">Rate (₹)</label>
+                        <input id="edit-price" type="number" min="0" step="1" class="w-full px-3.5 py-2 rounded-xl bg-cream border border-gold-500/40">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-leaf-900 mb-1">Category</label>
+                        <select id="edit-category" class="w-full px-3.5 py-2 rounded-xl bg-cream border border-gold-500/40"></select>
+                    </div>
+                </div>
+                <div class="flex items-center gap-5">
+                    <label class="inline-flex items-center gap-2 font-semibold"><input type="checkbox" id="edit-veg"> Veg Dish</label>
+                    <label class="inline-flex items-center gap-2 font-semibold"><input type="checkbox" id="edit-available" checked> Available Now</label>
+                </div>
+                <div>
+                    <label class="block font-bold text-leaf-900 mb-1">Description</label>
+                    <textarea id="edit-desc" rows="2" class="w-full px-3.5 py-2 rounded-xl bg-cream border border-gold-500/40"></textarea>
+                </div>
+                <div>
+                    <label class="block font-bold text-leaf-900 mb-1">Dish Photo (Upload or Image URL)</label>
+                    <div class="flex flex-col sm:flex-row gap-2">
+                        <label class="cursor-pointer px-3.5 py-2 rounded-xl bg-cream hover:bg-gold-300/30 border border-gold-500/50 font-bold text-xs inline-flex items-center justify-center gap-1.5 shrink-0">
+                            <i data-lucide="image" class="w-4 h-4"></i> Choose Photo
+                            <input type="file" accept="image/*" class="hidden" onchange="handleDishPhotoUpload(event)">
+                        </label>
+                        <input id="edit-image" type="text" oninput="updateEditPreview()" placeholder="https://... or uploaded image" class="flex-1 px-3.5 py-2 rounded-xl bg-cream border border-gold-500/40 text-xs">
+                    </div>
+                    <img id="edit-preview" src="" alt="Preview" class="mt-2.5 w-full h-36 object-cover rounded-2xl border border-gold-500/40 bg-cream">
+                </div>
+            </div>
+
+            <div class="flex justify-end gap-2 pt-2">
+                <button type="button" onclick="closeEditModal()" class="px-4 py-2 rounded-xl bg-stone-200 text-stone-800 font-bold text-sm">Cancel</button>
+                <button type="button" onclick="saveDishFromModal()" class="px-5 py-2 rounded-xl bg-leaf-700 hover:bg-leaf-600 text-gold-300 font-bold text-sm">Save Changes</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-leaf-900 text-leaf-100 border-t-2 border-gold-500/40 py-6 px-4 text-center text-xs space-y-1">
+        <div id="footer-shop-name" class="font-serif text-base font-bold text-gold-300">South Indian Rasoi</div>
+        <div id="footer-discount-line">10% discount automatically applied on 5 plates and above • Contact: 8957896653</div>
+        <div class="text-leaf-100/75">Menu edits and order records are stored locally in this browser—export CSV regularly for backup.</div>
+    </footer>
+
+    <script>
+        const STORAGE_KEYS = {
+            menu: 'sir_menu_v1',
+            orders: 'sir_orders_v1',
+            logo: 'sir_logo_v1',
+            settings: 'sir_settings_v1',
+            categories: 'sir_categories_v1'
+        };
+
+        const DEFAULT_SETTINGS = {
+            shopName: 'South Indian Rasoi',
+            tagline: 'Traditional Tiffin, Dosas & Specials',
+            phone: '8957896653',
+            hours: 'Freshly served daily • Instant order tracking',
+            minPlates: 5,
+            discountPct: 10,
+            heroTitle: 'Authentic South Indian Tiffin & Specials',
+            heroSubtitle: 'Freshly prepared idlis, crisp dosas, medu vadas, bagara rice with chicken curry, biryani with chicken gravy, and non-veg dosas.'
+        };
+
+        const DEFAULT_CATEGORIES = ['Veg Tiffin', 'Dosas', 'Non-Veg Specials'];
+
+        const DEFAULT_LOGO_SVG = `data:image/svg+xml;charset=UTF-8,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><circle cx="60" cy="60" r="58" fill="#1B4D2E" stroke="#F3D27A" stroke-width="4"/><ellipse cx="60" cy="64" rx="42" ry="26" fill="#2c7a48"/><rect x="30" y="54" width="60" height="16" rx="8" fill="#F3D27A"/><circle cx="38" cy="40" r="7" fill="#FFFDF5"/><circle cx="54" cy="38" r="7" fill="#FFFDF5"/><text x="60" y="96" text-anchor="middle" fill="#F3D27A" font-size="14" font-weight="bold" font-family="Georgia,serif">SIR RASOI</text></svg>')}`;
+
+        function getFallbackFoodSVG(name, veg) {
+            const bg = veg ? '%231B4D2E' : '%237A1D1E';
+            const fg = '%23F3D27A';
+            const label = encodeURIComponent(String(name || 'Dish').slice(0, 20));
+            return `data:image/svg+xml;charset=UTF-8,<svg xmlns="http://www.w3.org/2000/svg" width="600" height="360" viewBox="0 0 600 360"><rect width="600" height="360" fill="${bg}"/><circle cx="300" cy="145" r="72" fill="${fg}" opacity="0.18"/><text x="300" y="158" text-anchor="middle" fill="${fg}" font-size="44" font-family="Georgia,serif">🍛</text><text x="300" y="255" text-anchor="middle" fill="%23FFFDF5" font-size="26" font-weight="bold" font-family="Georgia,serif">${label}</text></svg>`;
+        }
+
+        const DEFAULT_MENU = [
+            { id: 'sir-1', name: 'Idly (2pcs)', category: 'Veg Tiffin', price: 60, veg: true, available: true, desc: 'Soft steamed rice cakes served hot with coconut chutney & traditional sambar.', image: 'https://images.unsplash.com/photo-1589301760014-d929f3979dbc?auto=format&fit=crop&w=800&q=80' },
+            { id: 'sir-2', name: 'Plain dosa', category: 'Dosas', price: 60, veg: true, available: true, desc: 'Crispy golden fermented rice crepe served with chutney & piping hot sambar.', image: 'https://images.unsplash.com/photo-1668236543090-82eba5ee5976?auto=format&fit=crop&w=800&q=80' },
+            { id: 'sir-3', name: 'Onion dosa', category: 'Dosas', price: 70, veg: true, available: true, desc: 'Crispy dosa generously topped with finely chopped spiced onions & green chilies.', image: 'https://images.unsplash.com/photo-1630383249896-424e482df921?auto=format&fit=crop&w=800&q=80' },
+            { id: 'sir-4', name: 'Masala dosa', category: 'Dosas', price: 90, veg: true, available: true, desc: 'Classic crispy dosa stuffed with flavorful turmeric potato masala.', image: 'https://images.unsplash.com/photo-1668236543090-82eba5ee5976?auto=format&fit=crop&w=800&q=80' },
+            { id: 'sir-5', name: 'Paneer dosa', category: 'Dosas', price: 120, veg: true, available: true, desc: 'Golden dosa filled with seasoned grated paneer, spices & fresh coriander.', image: 'https://images.unsplash.com/photo-1630383249896-424e482df921?auto=format&fit=crop&w=800&q=80' },
+            { id: 'sir-6', name: 'Kaju masala dosa', category: 'Dosas', price: 150, veg: true, available: true, desc: 'Rich masala dosa loaded with crunchy golden roasted cashews.', image: 'https://images.unsplash.com/photo-1668236543090-82eba5ee5976?auto=format&fit=crop&w=800&q=80' },
+            { id: 'sir-7', name: 'Medu vada (2pcs)', category: 'Veg Tiffin', price: 70, veg: true, available: true, desc: 'Crispy outer, fluffy inner lentil fritters served with sambar & coconut chutney.', image: 'https://images.unsplash.com/photo-1626777552726-4a6b54c97e46?auto=format&fit=crop&w=800&q=80' },
+            { id: 'sir-8', name: 'Onion vada (2pcs)', category: 'Veg Tiffin', price: 90, veg: true, available: true, desc: 'Savory fried lentil vadas packed with crunchy onions & curry leaves.', image: 'https://images.unsplash.com/photo-1626777552726-4a6b54c97e46?auto=format&fit=crop&w=800&q=80' },
+            { id: 'sir-9', name: 'Onion Utappam', category: 'Veg Tiffin', price: 80, veg: true, available: true, desc: 'Thick savory rice-lentil pancake topped with fresh spiced onions.', image: 'https://images.unsplash.com/photo-1589301760014-d929f3979dbc?auto=format&fit=crop&w=800&q=80' },
+            { id: 'sir-10', name: 'Suji upma', category: 'Veg Tiffin', price: 60, veg: true, available: true, desc: 'Warm roasted semolina tempered with mustard seeds, curry leaves & ghee.', image: 'https://images.unsplash.com/photo-1606491956689-2ea866880c84?auto=format&fit=crop&w=800&q=80' },
+            { id: 'sir-11', name: 'Bagara Rice with Chicken Curry', category: 'Non-Veg Specials', price: 180, veg: false, available: true, desc: 'Fragrant spiced Hyderabadi bagara rice paired with rich homestyle chicken curry.', image: 'https://images.unsplash.com/photo-1589302168068-964664d93dc0?auto=format&fit=crop&w=800&q=80' },
+            { id: 'sir-12', name: 'Biryani with Chicken Gravy', category: 'Non-Veg Specials', price: 200, veg: false, available: true, desc: 'Aromatic chicken dum biryani served with flavorful salan & chicken gravy.', image: 'https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?auto=format&fit=crop&w=800&q=80' },
+            { id: 'sir-13', name: 'Chicken Dosa', category: 'Non-Veg Specials', price: 140, veg: false, available: true, desc: 'Crispy dosa stuffed with spicy shredded chicken masala & curry leaves.', image: 'https://images.unsplash.com/photo-1668236543090-82eba5ee5976?auto=format&fit=crop&w=800&q=80' },
+            { id: 'sir-14', name: 'Egg Dosa', category: 'Non-Veg Specials', price: 100, veg: false, available: true, desc: 'Golden dosa layered with spiced egg, black pepper & onions.', image: 'https://images.unsplash.com/photo-1630383249896-424e482df921?auto=format&fit=crop&w=800&q=80' }
+        ];
+
+        const state = {
+            menu: [],
+            orders: [],
+            cart: [],
+            logo: '',
+            settings: { ...DEFAULT_SETTINGS },
+            categories: [...DEFAULT_CATEGORIES],
+            selectedCategory: 'All',
+            activeTab: 'menu'
+        };
+
+        function escapeAttr(str) {
+            return String(str || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        }
+
+        function showToast(msg, type = 'info') {
+            const box = document.getElementById('toast-container');
+            const el = document.createElement('div');
+            const color = type === 'error' ? 'bg-kumkum-600 text-ivory' : 'bg-leaf-800 text-gold-300 border border-gold-400/50';
+            el.className = `${color} px-4 py-2.5 rounded-xl shadow-lg text-xs sm:text-sm font-bold`;
+            el.textContent = msg;
+            box.appendChild(el);
+            setTimeout(() => el.remove(), 3000);
+        }
+
+        function loadStorage() {
+            try {
+                const savedMenu = localStorage.getItem(STORAGE_KEYS.menu);
+                state.menu = savedMenu ? JSON.parse(savedMenu) : JSON.parse(JSON.stringify(DEFAULT_MENU));
+            } catch {
+                state.menu = JSON.parse(JSON.stringify(DEFAULT_MENU));
+            }
+            try {
+                const savedOrders = localStorage.getItem(STORAGE_KEYS.orders);
+                state.orders = savedOrders ? JSON.parse(savedOrders) : [];
+            } catch {
+                state.orders = [];
+            }
+            try {
+                state.logo = localStorage.getItem(STORAGE_KEYS.logo) || '';
+            } catch {
+                state.logo = '';
+            }
+            try {
+                const savedSettings = localStorage.getItem(STORAGE_KEYS.settings);
+                state.settings = savedSettings ? { ...DEFAULT_SETTINGS, ...JSON.parse(savedSettings) } : { ...DEFAULT_SETTINGS };
+            } catch {
+                state.settings = { ...DEFAULT_SETTINGS };
+            }
+            try {
+                const savedCats = localStorage.getItem(STORAGE_KEYS.categories);
+                const parsedCats = savedCats ? JSON.parse(savedCats) : DEFAULT_CATEGORIES;
+                state.categories = Array.isArray(parsedCats) && parsedCats.length ? parsedCats : [...DEFAULT_CATEGORIES];
+            } catch {
+                state.categories = [...DEFAULT_CATEGORIES];
+            }
+        }
+
+        function saveStorage() {
+            try {
+                localStorage.setItem(STORAGE_KEYS.menu, JSON.stringify(state.menu));
+                localStorage.setItem(STORAGE_KEYS.orders, JSON.stringify(state.orders));
+                localStorage.setItem(STORAGE_KEYS.settings, JSON.stringify(state.settings));
+                localStorage.setItem(STORAGE_KEYS.categories, JSON.stringify(state.categories));
+                if (state.logo) localStorage.setItem(STORAGE_KEYS.logo, state.logo);
+                else localStorage.removeItem(STORAGE_KEYS.logo);
+            } catch {
+                showToast('Storage full or blocked; changes stay active in this session.', 'error');
+            }
+        }
+
+        function applySettingsToUI() {
+            const s = state.settings;
+            document.title = `${s.shopName} | Traditional Tiffin, Dosas & Specials`;
+            const setText = (id, val) => {
+                const el = document.getElementById(id);
+                if (el) el.textContent = val;
+            };
+            setText('header-shop-name', s.shopName);
+            setText('header-shop-tagline', s.tagline);
+            setText('hero-discount-badge', `${s.discountPct}% Discount on ${s.minPlates} Plates and Above`);
+            setText('hero-title', s.heroTitle);
+            setText('hero-subtitle', s.heroSubtitle);
+            setText('hero-contact', `WhatsApp / Call: ${s.phone}`);
+            setText('hero-hours', s.hours);
+            setText('footer-shop-name', s.shopName);
+            setText('footer-discount-line', `${s.discountPct}% discount automatically applied on ${s.minPlates} plates and above • Contact: ${s.phone}`);
+
+            const setVal = (id, val) => {
+                const el = document.getElementById(id);
+                if (el) el.value = val;
+            };
+            setVal('cfg-shop-name', s.shopName);
+            setVal('cfg-phone', s.phone);
+            setVal('cfg-hours', s.hours);
+            setVal('cfg-min-plates', s.minPlates);
+            setVal('cfg-discount-pct', s.discountPct);
+            setVal('cfg-hero-title', s.heroTitle);
+        }
+
+        function saveSettingsFromForm() {
+            state.settings = {
+                ...state.settings,
+                shopName: (document.getElementById('cfg-shop-name')?.value || '').trim() || DEFAULT_SETTINGS.shopName,
+                phone: (document.getElementById('cfg-phone')?.value || '').trim() || DEFAULT_SETTINGS.phone,
+                hours: (document.getElementById('cfg-hours')?.value || '').trim() || DEFAULT_SETTINGS.hours,
+                minPlates: Math.max(1, Number(document.getElementById('cfg-min-plates')?.value || DEFAULT_SETTINGS.minPlates)),
+                discountPct: Math.min(90, Math.max(0, Number(document.getElementById('cfg-discount-pct')?.value ?? DEFAULT_SETTINGS.discountPct))),
+                heroTitle: (document.getElementById('cfg-hero-title')?.value || '').trim() || DEFAULT_SETTINGS.heroTitle
+            };
+            saveStorage();
+            applySettingsToUI();
+            renderCart();
+            updateBadges();
+            showToast('Inside details saved!');
+        }
+
+        function resetSettingsToDefault() {
+            state.settings = { ...DEFAULT_SETTINGS };
+            state.categories = [...DEFAULT_CATEGORIES];
+            state.selectedCategory = 'All';
+            saveStorage();
+            applySettingsToUI();
+            renderCategories();
+            renderCategoryManager();
+            renderCart();
+            updateBadges();
+            showToast('Default details restored.');
+        }
+
+        function renderCategoryManager() {
+            const wrap = document.getElementById('manage-categories-list');
+            if (!wrap) return;
+            wrap.innerHTML = state.categories.map(cat => `
+                <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-cream border border-gold-500/40 text-xs font-bold text-leaf-900">
+                    <span>${cat}</span>
+                    ${state.categories.length > 1 ? `<button type="button" onclick="removeCategory('${escapeAttr(cat)}')" class="text-kumkum-600 hover:underline">×</button>` : ''}
+                </span>
+            `).join('');
+        }
+
+        function addCategory() {
+            const inp = document.getElementById('new-category-input');
+            const val = (inp?.value || '').trim();
+            if (!val) return;
+            if (!state.categories.includes(val)) {
+                state.categories.push(val);
+                saveStorage();
+                renderCategories();
+                renderCategoryManager();
+                showToast(`Added category "${val}"`);
+            }
+            if (inp) inp.value = '';
+        }
+
+        function removeCategory(cat) {
+            if (state.categories.length <= 1) return;
+            state.categories = state.categories.filter(c => c !== cat);
+            if (state.selectedCategory === cat) state.selectedCategory = 'All';
+            saveStorage();
+            renderCategories();
+            renderCategoryManager();
+        }
+
+        function renderLogos() {
+            const wrap = document.getElementById('brand-logo-wrap');
+            const src = state.logo || DEFAULT_LOGO_SVG;
+            wrap.innerHTML = `<img src="${src}" alt="South Indian Rasoi Logo" class="w-full h-full object-cover">`;
+            const resetBtn = document.getElementById('btn-reset-logo');
+            if (resetBtn) resetBtn.classList.toggle('hidden', !state.logo);
+        }
+
+        function handleLogoUpload(e) {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                state.logo = String(reader.result || '');
+                saveStorage();
+                renderLogos();
+                showToast('Logo updated!');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function resetLogoToDefault() {
+            state.logo = '';
+            saveStorage();
+            renderLogos();
+            showToast('Default logo restored.');
+        }
+
+        function switchTab(tab) {
+            state.activeTab = tab;
+            ['menu', 'tracker', 'manage', 'kitchen'].forEach(t => {
+                const view = document.getElementById(`view-${t}`);
+                if (view) view.classList.toggle('hidden', t !== tab);
+                const dBtn = document.getElementById(`nav-${t}`);
+                const mBtn = document.getElementById(`mnav-${t}`);
+                if (dBtn) {
+                    dBtn.className = t === tab
+                        ? 'px-4 py-2 rounded-xl text-sm font-bold bg-leaf-700 text-gold-300 border border-gold-400/40'
+                        : 'px-4 py-2 rounded-xl text-sm font-bold text-ivory hover:bg-leaf-700/70';
+                }
+                if (mBtn) {
+                    mBtn.className = t === tab
+                        ? 'px-2.5 py-1.5 rounded-lg text-gold-300 bg-leaf-700/80'
+                        : 'px-2.5 py-1.5 rounded-lg text-ivory';
+                }
+            });
+            if (tab === 'tracker') renderTracker();
+            if (tab === 'manage') {
+                applySettingsToUI();
+                renderCategoryManager();
+                renderManageMenu();
+            }
+            if (tab === 'kitchen') renderKitchen();
+            if (window.lucide && typeof window.lucide.createIcons === 'function') {
+                window.lucide.createIcons();
+            }
+        }
+
+        function renderCategories() {
+            const cats = ['All', ...state.categories];
+            const wrap = document.getElementById('category-tabs');
+            if (!wrap) return;
+            wrap.innerHTML = cats.map(c => {
+                const active = state.selectedCategory === c;
+                return `<button type="button" onclick="selectCategory('${escapeAttr(c)}')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border transition-all ${
+                    active ? 'bg-leaf-700 text-gold-300 border-leaf-800' : 'bg-cream text-leaf-900 border-gold-500/40 hover:bg-gold-300/25'
+                }">${c}</button>`;
+            }).join('');
+        }
+
+        function selectCategory(cat) {
+            state.selectedCategory = cat;
+            renderCategories();
+            renderMenu();
+        }
+
+        function renderMenu() {
+            const q = (document.getElementById('menu-search')?.value || '').trim().toLowerCase();
+            const vegOnly = Boolean(document.getElementById('veg-only-toggle')?.checked);
+            const grid = document.getElementById('menu-grid');
+            if (!grid) return;
+
+            const filtered = state.menu.filter(item => {
+                if (state.selectedCategory !== 'All' && item.category !== state.selectedCategory) return false;
+                if (vegOnly && !item.veg) return false;
+                if (q && !item.name.toLowerCase().includes(q) && !item.desc.toLowerCase().includes(q)) return false;
+                return true;
+            });
+
+            if (!filtered.length) {
+                grid.innerHTML = `<div class="col-span-full bg-cream border border-gold-500/35 rounded-2xl p-8 text-center text-stone-600 font-semibold">No dishes match your filter.</div>`;
+                return;
+            }
+
+            grid.innerHTML = filtered.map(item => {
+                const fb = getFallbackFoodSVG(item.name, item.veg);
+                const avail = item.available !== false;
+                return `
+                <article class="bg-cream/80 border border-gold-500/35 rounded-2xl overflow-hidden shadow-sm flex flex-col justify-between">
+                    <div>
+                        <div class="relative h-44 bg-leaf-900">
+                            <img src="${item.image || fb}" alt="${escapeAttr(item.name)}" onerror="this.onerror=null;this.src='${fb}';" class="w-full h-full object-cover">
+                            <span class="absolute top-3 left-3 text-[11px] font-extrabold px-2.5 py-1 rounded-full ${item.veg ? 'bg-leaf-800 text-gold-300' : 'bg-kumkum-600 text-ivory'}">${item.veg ? 'VEG' : 'NON-VEG'}</span>
+                            ${!avail ? '<span class="absolute top-3 right-3 text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-stone-900/85 text-gold-300">Coming Soon</span>' : ''}
+                        </div>
+                        <div class="p-4 space-y-1.5">
+                            <div class="flex items-start justify-between gap-2">
+                                <h3 class="font-serif text-xl font-bold text-leaf-900 leading-snug">${item.name}</h3>
+                                <span class="font-serif text-xl font-extrabold text-leaf-800 shrink-0">₹${item.price}</span>
+                            </div>
+                            <p class="text-xs text-stone-600 leading-relaxed">${item.desc}</p>
+                        </div>
+                    </div>
+                    <div class="px-4 pb-4 pt-1">
+                        <button type="button" ${avail ? `onclick="addToCart('${item.id}')"` : 'disabled'} class="w-full py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition-all ${
+                            avail ? 'bg-leaf-700 hover:bg-leaf-600 text-gold-300 active:scale-98' : 'bg-stone-200 text-stone-500 cursor-not-allowed'
+                        }">${avail ? 'Add to Order' : 'Currently Unavailable'}</button>
+                    </div>
+                </article>`;
+            }).join('');
+        }
+
+        function addToCart(id) {
+            const dish = state.menu.find(m => m.id === id);
+            if (!dish || dish.available === false) return;
+            const existing = state.cart.find(c => c.id === id);
+            if (existing) existing.qty += 1;
+            else state.cart.push({ id: dish.id, name: dish.name, price: dish.price, qty: 1 });
+            renderCart();
+            updateBadges();
+            showToast(`Added ${dish.name}`);
+        }
+
+        function changeCartQty(id, delta) {
+            const idx = state.cart.findIndex(c => c.id === id);
+            if (idx === -1) return;
+            state.cart[idx].qty += delta;
+            if (state.cart[idx].qty <= 0) state.cart.splice(idx, 1);
+            renderCart();
+            updateBadges();
+        }
+
+        function getCartTotals() {
+            const totalPlates = state.cart.reduce((sum, item) => sum + item.qty, 0);
+            const subtotal = state.cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+            const minPlates = Number(state.settings.minPlates || 5);
+            const discountPct = Number(state.settings.discountPct || 10);
+            const discount = totalPlates >= minPlates ? Math.round(subtotal * (discountPct / 100)) : 0;
+            const total = subtotal - discount;
+            return { totalPlates, subtotal, discount, total, minPlates, discountPct };
+        }
+
+        function renderCart() {
+            const list = document.getElementById('cart-items');
+            const summary = document.getElementById('cart-summary');
+            if (!list || !summary) return;
+            if (!state.cart.length) {
+                list.innerHTML = `<div class="text-center py-10 text-stone-500 text-sm">Your basket is empty. Add items from the menu.</div>`;
+            } else {
+                list.innerHTML = state.cart.map(c => `
+                    <div class="flex items-center justify-between gap-3 bg-cream p-3 rounded-xl border border-gold-500/30">
+                        <div class="min-w-0">
+                            <div class="font-bold text-sm text-leaf-900 truncate">${c.name}</div>
+                            <div class="text-xs text-stone-600">₹${c.price} × ${c.qty} = ₹${c.price * c.qty}</div>
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button type="button" onclick="changeCartQty('${c.id}', -1)" class="w-7 h-7 rounded-lg bg-ivory border border-gold-500/40 font-bold">-</button>
+                            <span class="w-6 text-center text-xs font-extrabold">${c.qty}</span>
+                            <button type="button" onclick="changeCartQty('${c.id}', 1)" class="w-7 h-7 rounded-lg bg-ivory border border-gold-500/40 font-bold">+</button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            const { totalPlates, subtotal, discount, total, minPlates, discountPct } = getCartTotals();
+            summary.innerHTML = `
+                <div class="flex justify-between text-stone-600"><span>Items (${totalPlates} plates)</span><span>₹${subtotal}</span></div>
+                <div class="flex justify-between ${discount > 0 ? 'text-leaf-700 font-bold' : 'text-stone-400'}"><span>${minPlates}+ Plates Discount (${discountPct}%)</span><span>-₹${discount}</span></div>
+                <div class="flex justify-between font-extrabold text-base text-leaf-900 pt-1 border-t border-gold-500/25"><span>Total Payable</span><span>₹${total}</span></div>
+            `;
+        }
+
+        function toggleCart(open) {
+            document.getElementById('cart-drawer').classList.toggle('hidden', !open);
+        }
+
+        function toggleTableField() {
+            const type = document.getElementById('order-type').value;
+            const inp = document.getElementById('table-or-addr');
+            inp.placeholder = type === 'Dine-In' ? 'Table number (e.g., Table 4)' : type === 'Delivery' ? 'Delivery address / landmark' : 'Pickup note (optional)';
+        }
+
+        function placeOrder(openWhatsapp) {
+            if (!state.cart.length) {
+                showToast('Add at least one item first.', 'error');
+                return;
+            }
+            const name = document.getElementById('cust-name').value.trim() || 'Walk-in Guest';
+            const phone = document.getElementById('cust-phone').value.trim();
+            const type = document.getElementById('order-type').value;
+            const locationNote = document.getElementById('table-or-addr').value.trim();
+            const notes = document.getElementById('order-notes').value.trim();
+            const { totalPlates, subtotal, discount, total, discountPct } = getCartTotals();
+
+            const order = {
+                id: 'SIR-' + Math.floor(100000 + Math.random() * 900000),
+                createdAt: new Date().toLocaleString(),
+                customerName: name,
+                phone,
+                type,
+                locationNote,
+                notes,
+                items: state.cart.map(i => ({ ...i })),
+                totalPlates,
+                subtotal,
+                discount,
+                total,
+                status: 'Pending'
+            };
+
+            state.orders.unshift(order);
+            state.cart = [];
+            saveStorage();
+            renderCart();
+            updateBadges();
+            toggleCart(false);
+            showToast(`Order ${order.id} placed!`);
+
+            if (openWhatsapp) {
+                const digits = String(state.settings.phone || '8957896653').replace(/\D/g, '');
+                const waNum = digits.length === 10 ? `91${digits}` : digits;
+                const lines = [
+                    `*${state.settings.shopName} - Order ${order.id}*`,
+                    `Customer: ${name}${phone ? ` (${phone})` : ''}`,
+                    `Type: ${type}${locationNote ? ` - ${locationNote}` : ''}`,
+                    ...order.items.map(i => `• ${i.name} x${i.qty} (₹${i.price * i.qty})`),
+                    `Subtotal: ₹${subtotal}`,
+                    discount > 0 ? `${discountPct}% Discount: -₹${discount}` : null,
+                    `*Total: ₹${total}*`,
+                    notes ? `Note: ${notes}` : null
+                ].filter(Boolean).join('\n');
+                window.open(`https://wa.me/${waNum}?text=${encodeURIComponent(lines)}`, '_blank');
+            }
+
+            switchTab('tracker');
+        }
+
+        function updateBadges() {
+            const cartCount = state.cart.reduce((s, c) => s + c.qty, 0);
+            const { total } = getCartTotals();
+            const countEl = document.getElementById('header-cart-count');
+            const totalEl = document.getElementById('header-cart-total');
+            if (countEl) countEl.textContent = cartCount;
+            if (totalEl) totalEl.textContent = `₹${total}`;
+            const activeCount = state.orders.filter(o => o.status !== 'Completed').length;
+            const dBadge = document.getElementById('badge-active-desktop');
+            const mBadge = document.getElementById('badge-active-mobile');
+            if (dBadge) dBadge.textContent = activeCount;
+            if (mBadge) mBadge.textContent = activeCount;
+        }
+
+        function renderTracker() {
+            const q = (document.getElementById('tracker-search')?.value || '').trim().toLowerCase();
+            const wrap = document.getElementById('tracker-list');
+            const stages = ['Pending', 'Preparing', 'Ready', 'Completed'];
+
+            const list = state.orders.filter(o => {
+                if (!q) return true;
+                return o.id.toLowerCase().includes(q) || (o.phone || '').toLowerCase().includes(q) || o.customerName.toLowerCase().includes(q);
+            });
+
+            if (!list.length) {
+                wrap.innerHTML = `<div class="bg-cream border border-gold-500/35 rounded-2xl p-8 text-center text-stone-600 font-semibold">No orders to display yet.</div>`;
+                return;
+            }
+
+            wrap.innerHTML = list.map(o => {
+                const idx = Math.max(0, stages.indexOf(o.status));
+                return `
+                <div class="bg-cream border border-gold-500/40 rounded-2xl p-4 sm:p-5 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <span class="font-extrabold text-leaf-900 text-base">${o.id}</span>
+                            <span class="text-xs text-stone-500 ml-2">${o.createdAt}</span>
+                        </div>
+                        <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-leaf-700 text-gold-300">${o.status}</span>
+                    </div>
+                    <div class="text-xs sm:text-sm text-stone-700 font-semibold">${o.customerName} • ${o.type}${o.locationNote ? ` (${o.locationNote})` : ''} • Total: <span class="text-leaf-900 font-extrabold">₹${o.total}</span></div>
+                    <div class="grid grid-cols-4 gap-1.5 pt-1">
+                        ${stages.map((st, sIdx) => `<div class="h-2 rounded-full ${sIdx <= idx ? 'bg-leaf-700' : 'bg-stone-200'}"></div>`).join('')}
+                    </div>
+                    <div class="flex justify-between text-[11px] font-bold text-stone-600">
+                        ${stages.map(st => `<span>${st}</span>`).join('')}
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        function renderManageMenu() {
+            document.getElementById('manage-count').textContent = state.menu.length;
+            const grid = document.getElementById('manage-menu-grid');
+            grid.innerHTML = state.menu.map(it => {
+                const fb = getFallbackFoodSVG(it.name, it.veg);
+                return `
+                <div class="bg-cream/65 border border-gold-500/35 rounded-2xl p-4 flex flex-col sm:flex-row gap-4 justify-between items-start sm:items-center">
+                    <div class="flex items-start sm:items-center gap-3.5 w-full sm:w-auto min-w-0">
+                        <img src="${it.image || fb}" alt="${escapeAttr(it.name)}" onerror="this.onerror=null;this.src='${fb}';" class="w-20 h-20 rounded-2xl object-cover border border-gold-500/40 shrink-0 bg-white">
+                        <div class="min-w-0 flex-1">
+                            <div class="flex flex-wrap items-center gap-1.5 mb-1">
+                                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${it.veg ? 'bg-leaf-100 text-leaf-800' : 'bg-kumkum-100 text-kumkum-700'}">${it.veg ? 'Veg' : 'Non-Veg'}</span>
+                                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-ivory border border-gold-500/30 text-leaf-900">${it.category}</span>
+                            </div>
+                            <p class="font-serif font-bold text-base text-leaf-900 truncate">${it.name}</p>
+                            <p class="font-serif font-extrabold text-lg text-leaf-800 mt-0.5">₹${it.price}</p>
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap sm:flex-col items-stretch sm:items-end gap-2 w-full sm:w-auto shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-gold-500/20">
+                        <div class="flex items-center gap-1.5">
+                            <button type="button" onclick="quickAdjustPrice('${it.id}', -10)" class="px-2.5 py-1.5 rounded-xl bg-ivory border border-gold-500/40 text-xs font-bold hover:bg-gold-300/40">-₹10</button>
+                            <button type="button" onclick="quickAdjustPrice('${it.id}', 10)" class="px-2.5 py-1.5 rounded-xl bg-ivory border border-gold-500/40 text-xs font-bold hover:bg-gold-300/40">+₹10</button>
+                            <button type="button" onclick="toggleItemStatus('${it.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold border ${
+                                it.available !== false ? 'bg-leaf-50 text-leaf-700 border-leaf-600/30' : 'bg-amber-50 text-gold-700 border-gold-500/40'
+                            }">${it.available !== false ? 'Available' : 'Coming Soon'}</button>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button type="button" onclick="openEditModal('${it.id}')" class="flex-1 sm:flex-initial px-4 py-2 bg-leaf-700 hover:bg-leaf-600 text-gold-300 rounded-xl text-xs font-bold">Edit Dish & Photo</button>
+                            <button type="button" onclick="deleteMenuItem('${it.id}')" class="px-3 py-2 bg-kumkum-50 hover:bg-kumkum-100 text-kumkum-600 rounded-xl text-xs font-bold">Delete</button>
+                        </div>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        function quickAdjustPrice(id, delta) {
+            const item = state.menu.find(m => m.id === id);
+            if (!item) return;
+            item.price = Math.max(0, Number(item.price || 0) + delta);
+            saveStorage();
+            renderManageMenu();
+            renderMenu();
+        }
+
+        function toggleItemStatus(id) {
+            const item = state.menu.find(m => m.id === id);
+            if (!item) return;
+            item.available = item.available === false ? true : false;
+            saveStorage();
+            renderManageMenu();
+            renderMenu();
+        }
+
+        function deleteMenuItem(id) {
+            state.menu = state.menu.filter(m => m.id !== id);
+            saveStorage();
+            renderManageMenu();
+            renderMenu();
+            showToast('Dish removed.');
+        }
+
+        function resetMenuToDefaults() {
+            state.menu = JSON.parse(JSON.stringify(DEFAULT_MENU));
+            saveStorage();
+            renderManageMenu();
+            renderMenu();
+            showToast('Default menu restored.');
+        }
+
+        function populateCategorySelect(selected) {
+            const sel = document.getElementById('edit-category');
+            if (!sel) return;
+            const opts = Array.from(new Set([...state.categories, selected].filter(Boolean)));
+            sel.innerHTML = opts.map(c => `<option value="${escapeAttr(c)}" ${c === selected ? 'selected' : ''}>${c}</option>`).join('');
+        }
+
+        function openEditModal(id) {
+            const modal = document.getElementById('edit-modal');
+            const title = document.getElementById('edit-modal-title');
+            if (id) {
+                const item = state.menu.find(m => m.id === id);
+                if (!item) return;
+                title.textContent = 'Edit Dish';
+                document.getElementById('edit-item-id').value = item.id;
+                document.getElementById('edit-name').value = item.name;
+                document.getElementById('edit-price').value = item.price;
+                populateCategorySelect(item.category);
+                document.getElementById('edit-veg').checked = Boolean(item.veg);
+                document.getElementById('edit-available').checked = item.available !== false;
+                document.getElementById('edit-desc').value = item.desc || '';
+                document.getElementById('edit-image').value = item.image || '';
+            } else {
+                title.textContent = 'Add New Dish';
+                document.getElementById('edit-item-id').value = '';
+                document.getElementById('edit-name').value = '';
+                document.getElementById('edit-price').value = '100';
+                populateCategorySelect(state.categories[0] || 'Dosas');
+                document.getElementById('edit-veg').checked = true;
+                document.getElementById('edit-available').checked = true;
+                document.getElementById('edit-desc').value = '';
+                document.getElementById('edit-image').value = '';
+            }
+            updateEditPreview();
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeEditModal() {
+            const modal = document.getElementById('edit-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function handleDishPhotoUpload(e) {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                document.getElementById('edit-image').value = String(reader.result || '');
+                updateEditPreview();
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function updateEditPreview() {
+            const name = document.getElementById('edit-name').value || 'Dish';
+            const veg = document.getElementById('edit-veg').checked;
+            const imgVal = document.getElementById('edit-image').value.trim();
+            const preview = document.getElementById('edit-preview');
+            preview.src = imgVal || getFallbackFoodSVG(name, veg);
+        }
+
+        function saveDishFromModal() {
+            const id = document.getElementById('edit-item-id').value;
+            const name = document.getElementById('edit-name').value.trim();
+            const price = Math.max(0, Number(document.getElementById('edit-price').value || 0));
+            const category = document.getElementById('edit-category').value;
+            const veg = document.getElementById('edit-veg').checked;
+            const available = document.getElementById('edit-available').checked;
+            const desc = document.getElementById('edit-desc').value.trim() || 'Freshly prepared at South Indian Rasoi.';
+            const image = document.getElementById('edit-image').value.trim();
+
+            if (!name) {
+                showToast('Please enter a dish name.', 'error');
+                return;
+            }
+
+            if (category && !state.categories.includes(category)) {
+                state.categories.push(category);
+            }
+
+            if (id) {
+                const item = state.menu.find(m => m.id === id);
+                if (item) Object.assign(item, { name, price, category, veg, available, desc, image });
+            } else {
+                state.menu.push({
+                    id: 'sir-' + Date.now(),
+                    name,
+                    price,
+                    category,
+                    veg,
+                    available,
+                    desc,
+                    image
+                });
+            }
+
+            saveStorage();
+            closeEditModal();
+            renderCategories();
+            renderManageMenu();
+            renderMenu();
+            showToast('Dish saved!');
+        }
+
+        function renderKitchen() {
+            const totalRevenue = state.orders.reduce((s, o) => s + Number(o.total || 0), 0);
+            const activeOrders = state.orders.filter(o => o.status !== 'Completed').length;
+            const completedOrders = state.orders.filter(o => o.status === 'Completed').length;
+
+            document.getElementById('kitchen-kpis').innerHTML = `
+                <div class="bg-cream border border-gold-500/35 rounded-2xl p-4"><div class="text-xs font-bold text-stone-500">Total Orders</div><div class="font-serif text-2xl font-extrabold text-leaf-900 mt-1">${state.orders.length}</div></div>
+                <div class="bg-cream border border-gold-500/35 rounded-2xl p-4"><div class="text-xs font-bold text-stone-500">Active Queue</div><div class="font-serif text-2xl font-extrabold text-kumkum-600 mt-1">${activeOrders}</div></div>
+                <div class="bg-cream border border-gold-500/35 rounded-2xl p-4"><div class="text-xs font-bold text-stone-500">Completed</div><div class="font-serif text-2xl font-extrabold text-leaf-700 mt-1">${completedOrders}</div></div>
+                <div class="bg-cream border border-gold-500/35 rounded-2xl p-4"><div class="text-xs font-bold text-stone-500">Recorded Sales</div><div class="font-serif text-2xl font-extrabold text-leaf-900 mt-1">₹${totalRevenue}</div></div>
+            `;
+
+            const wrap = document.getElementById('kitchen-orders');
+            if (!state.orders.length) {
+                wrap.innerHTML = `<div class="col-span-full bg-cream border border-gold-500/35 rounded-2xl p-8 text-center text-stone-600 font-semibold">No order records yet.</div>`;
+                return;
+            }
+
+            wrap.innerHTML = state.orders.map(o => `
+                <div class="bg-cream border border-gold-500/40 rounded-2xl p-4 space-y-3 flex flex-col justify-between">
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="font-extrabold text-leaf-900">${o.id}</span>
+                            <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-leaf-100 text-leaf-800">${o.status}</span>
+                        </div>
+                        <div class="text-xs text-stone-600">${o.createdAt} • ${o.customerName} (${o.type})</div>
+                        <div class="space-y-1 text-xs font-semibold text-stone-800 border-t border-gold-500/20 pt-2">
+                            ${o.items.map(i => `<div>${i.qty} × ${i.name} — ₹${i.price * i.qty}</div>`).join('')}
+                        </div>
+                        ${o.notes ? `<div class="text-xs text-kumkum-600 font-semibold">Note: ${o.notes}</div>` : ''}
+                    </div>
+                    <div class="pt-2 border-t border-gold-500/20 flex items-center justify-between gap-2">
+                        <span class="font-extrabold text-sm text-leaf-900">₹${o.total}</span>
+                        <select onchange="setOrderStatus('${o.id}', this.value)" class="px-2.5 py-1.5 rounded-xl bg-ivory border border-gold-500/40 text-xs font-bold">
+                            ${['Pending', 'Preparing', 'Ready', 'Completed'].map(st => `<option value="${st}" ${o.status === st ? 'selected' : ''}>${st}</option>`).join('')}
+                        </select>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function setOrderStatus(id, status) {
+            const ord = state.orders.find(o => o.id === id);
+            if (!ord) return;
+            ord.status = status;
+            saveStorage();
+            updateBadges();
+            renderKitchen();
+            showToast(`${id} marked ${status}`);
+        }
+
+        function exportOrdersCSV() {
+            const headers = ['Order ID', 'Date/Time', 'Customer', 'Phone', 'Type', 'Plates', 'Subtotal', 'Discount', 'Total', 'Status', 'Items'];
+            const rows = state.orders.map(o => [
+                o.id,
+                o.createdAt,
+                o.customerName,
+                o.phone || '',
+                o.type,
+                o.totalPlates,
+                o.subtotal,
+                o.discount,
+                o.total,
+                o.status,
+                o.items.map(i => `${i.qty}x ${i.name}`).join(' | ')
+            ]);
+            const csv = [headers, ...rows]
+                .map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(','))
+                .join('\n');
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'south-indian-rasoi-orders.csv';
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        let deferredInstallPrompt = null;
+        function setupPWA() {
+            try {
+                const manifest = {
+                    name: state.settings.shopName || 'South Indian Rasoi',
+                    short_name: 'SIR Rasoi',
+                    start_url: './',
+                    display: 'standalone',
+                    background_color: '#FFFDF5',
+                    theme_color: '#1B4D2E',
+                    description: 'Traditional South Indian Tiffin, Dosas & Non-Veg Specials Ordering App'
+                };
+                const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+                const link = document.getElementById('pwa-manifest-link');
+                if (link) link.href = URL.createObjectURL(blob);
+
+                window.addEventListener('beforeinstallprompt', (e) => {
+                    e.preventDefault();
+                    deferredInstallPrompt = e;
+                    document.getElementById('install-app-btn')?.classList.remove('hidden');
+                });
+
+                if ('serviceWorker' in navigator && window.isSecureContext) {
+                    const swCode = `
+                        self.addEventListener('install', (e) => self.skipWaiting());
+                        self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
+                    `;
+                    const swUrl = URL.createObjectURL(new Blob([swCode], { type: 'application/javascript' }));
+                    navigator.serviceWorker.register(swUrl).catch(() => {});
+                }
+            } catch {}
+        }
+
+        window.triggerAppInstall = async () => {
+            if (deferredInstallPrompt) {
+                deferredInstallPrompt.prompt();
+                await deferredInstallPrompt.userChoice;
+                deferredInstallPrompt = null;
+                document.getElementById('install-app-btn')?.classList.add('hidden');
+            } else {
+                showToast('Tap browser menu (⋮) → "Add to Home screen" to install as an app!', 'info');
+            }
+        };
+
+        loadStorage();
+        applySettingsToUI();
+        setupPWA();
+        renderLogos();
+        renderCategories();
+        renderMenu();
+        renderCart();
+        updateBadges();
+        if (window.lucide && typeof window.lucide.createIcons === 'function') {
+            window.lucide.createIcons();
+        }
+    </script>
+</body>
+</html>
